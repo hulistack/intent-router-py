@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "intent-router-py"
+version = "0.1.0"
+description = "Configuration-driven hybrid SQLite RAG intent router for AI agent tool selection."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "hulistack" }]
+keywords = [
+  "intent-router",
+  "rag",
+  "sqlite",
+  "tool-selection",
+  "ai-agents",
+  "embeddings",
+  "semantic-router",
+  "mcp",
+  "pydantic-ai",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "pydantic>=2.7,<3",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+onnx = [
+  "onnxruntime>=1.18",
+  "tokenizers>=0.19",
+  "numpy>=1.26",
+]
+http = [
+  "httpx>=0.27",
+]
+all = [
+  "intent-router-py[onnx,http]",
+]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.27",
+  "ruff>=0.8",
+  "mypy>=1.11",
+  "build>=1.2",
+  "twine>=5.0",
+]
+
+[project.scripts]
+intent-router = "intent_router.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hulistack/intent-router-py"
+Repository = "https://github.com/hulistack/intent-router-py"
+Issues = "https://github.com/hulistack/intent-router-py/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/intent_router"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"

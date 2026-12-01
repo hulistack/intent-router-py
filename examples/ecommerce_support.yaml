@@ -1,0 +1,156 @@
+version: "1"
+
+# Default to lexical SQLite FTS5 mode so this example runs with zero external models.
+# To enable hybrid semantic+lexical RAG with local CPU ONNX:
+#   1. Run: intent-router provision-models --dir ./models
+#   2. Set routing.mode: hybrid and embedder.provider: onnx with model_dir: ./models
+routing:
+  mode: lexical
+  threshold: 0.25
+  max_tools: 3
+  min_tools: 0
+  semantic_weight: 0.7
+  lexical_weight: 0.3
+  include_description_as_anchor: true
+  query_prefix: "query: "
+  anchor_prefix: "query: "
+
+storage:
+  path: ":memory:"
+  auto_sync: true
+  wal_mode: true
+
+embedder:
+  provider: none
+
+tools:
+  - id: track_shipment
+    name: track_shipment
+    description: Track parcel delivery status, carrier updates, customs holds, and estimated arrival dates by order or tracking number.
+    tags: [orders, shipping, logistics]
+    metadata:
+      department: fulfillment
+      requires_order_id: true
+    anchors:
+      en:
+        - "Where is my package right now?"
+        - "Track shipment status and estimated delivery date for my order."
+        - "Has my parcel cleared customs or been delayed by the courier?"
+      cs:
+        - "Kde se právě nachází můj balík?"
+        - "Sledovat stav zásilky a předpokládané doručení objednávky."
+        - "Proč se zpozdilo doručení mého balíku kurýrem?"
+
+  - id: process_refund
+    name: process_refund
+    description: Initiate item returns, generate prepaid return labels, and check refund payout status for damaged or unwanted orders.
+    tags: [orders, returns, billing]
+    metadata:
+      department: returns
+      max_days_since_delivery: 30
+    anchors:
+      en:
+        - "I want to return an item and get a refund."
+        - "Create a prepaid return shipping label for a damaged product."
+        - "When will my refund be credited back to my card?"
+      cs:
+        - "Chci vrátit zboží a požádat o vrácení peněz."
+        - "Vytvořit zpětný štítek pro reklamaci poškozeného produktu."
+        - "Kdy mi dorazí refundace zpět na kartu?"
+
+  - id: search_product_catalog
+    name: search_product_catalog
+    description: Search products by category, brand, price range, technical specifications, and customer ratings.
+    tags: [catalog, discovery, products]
+    metadata:
+      department: merchandising
+    anchors:
+      en:
+        - "Find wireless noise-canceling headphones under 200 dollars."
+        - "Compare specifications and ratings of espresso machines."
+        - "Show waterproof hiking boots available in size 42."
+      cs:
+        - "Najdi bezdrátová sluchátka s potlačením hluku do 5000 korun."
+        - "Porovnej parametry a hodnocení kávovarů."
+        - "Ukaž nepromokavé pohorky ve velikosti 42."
+
+  - id: check_store_inventory
+    name: check_store_inventory
+    description: Check real-time stock availability across brick-and-mortar retail stores for same-day pickup.
+    tags: [inventory, retail, pickup]
+    metadata:
+      department: retail_ops
+    anchors:
+      en:
+        - "Is this laptop in stock at the downtown store for pickup today?"
+        - "Check branch availability near my postal code."
+        - "Which nearby retail store has remaining stock?"
+      cs:
+        - "Je toto zboží skladem na prodejně k osobnímu odběru dnes?"
+        - "Zkontroluj dostupnost na pobočce v Praze nebo Brně."
+        - "Na které kamenné prodejně mají poslední kus?"
+
+  - id: manage_loyalty_points
+    name: manage_loyalty_points
+    description: View loyalty reward balance, redeem discount vouchers, and apply promotional coupon codes to an account.
+    tags: [loyalty, discounts, account]
+    metadata:
+      department: crm
+    anchors:
+      en:
+        - "How many loyalty points do I have and when do they expire?"
+        - "Redeem my reward points for a discount voucher."
+        - "Why is my promo coupon code not applying at checkout?"
+      cs:
+        - "Kolik mám věrnostních bodů a kdy vyprší?"
+        - "Vyměnit body za slevový poukaz."
+        - "Proč mi v košíku nefunguje slevový kupón?"
+
+  - id: download_tax_invoice
+    name: download_tax_invoice
+    description: Retrieve PDF tax invoices, update billing VAT numbers, and resend order receipts by email.
+    tags: [billing, invoices, finance]
+    metadata:
+      department: finance
+    anchors:
+      en:
+        - "Download the PDF tax invoice for my recent order."
+        - "Add our company VAT ID to the billing receipt."
+        - "Resend the purchase invoice to our accounting email."
+      cs:
+        - "Stáhnout daňový doklad a fakturu v PDF k objednávce."
+        - "Doplnit DIČ a firemní údaje na fakturu."
+        - "Přeposlat účtenku a fakturu na účetní e-mail."
+
+  - id: schedule_delivery_slot
+    name: schedule_delivery_slot
+    description: Reschedule courier delivery windows, change drop-off addresses, or redirect parcels to a pickup locker.
+    tags: [shipping, scheduling, logistics]
+    metadata:
+      department: fulfillment
+    anchors:
+      en:
+        - "Reschedule my delivery time window to Friday afternoon."
+        - "Redirect my parcel to a nearby pickup locker instead of home."
+        - "Change the shipping address before the courier dispatches."
+      cs:
+        - "Změnit termín doručení zásilky na páteční odpoledne."
+        - "Přesměrovat balík do výdejního boxu místo na domácí adresu."
+        - "Upravit doručovací adresu před odesláním."
+
+  - id: escalate_to_human_agent
+    name: escalate_to_human_agent
+    description: Transfer complex disputes, fraud reports, or VIP complaints to a live customer support specialist.
+    tags: [support, escalation]
+    always_include: false
+    metadata:
+      department: tier2_support
+    anchors:
+      en:
+        - "Connect me to a live human support agent."
+        - "I need to report unauthorized charges and speak with a supervisor."
+        - "Open a priority complaint ticket with customer care."
+      cs:
+        - "Přepojit na živého operátora zákaznické podpory."
+        - "Chci nahlásit neoprávněnou platbu a mluvit s vedoucím."
+        - "Založit prioritní stížnost na zákaznickém oddělení."
