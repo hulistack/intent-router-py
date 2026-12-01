@@ -17,10 +17,10 @@ def extract_tool_name(tool: Any) -> str:
     if isinstance(tool, Mapping):
         # OpenAI function tool schema: {"type": "function", "function": {"name": "..."}}
         fn_block = tool.get("function")
-        if isinstance(fn_block, Mapping) and isinstance(fn_block.get("name"), str):
-            name = fn_block["name"].strip()
-            if name:
-                return name
+        if isinstance(fn_block, Mapping):
+            fn_name = fn_block.get("name")
+            if isinstance(fn_name, str) and fn_name.strip():
+                return fn_name.strip()
 
         # Flat tool schema (Anthropic, MCP JSON, custom dict)
         for field in ("name", "id"):

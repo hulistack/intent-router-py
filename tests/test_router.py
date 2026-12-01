@@ -169,9 +169,8 @@ def test_persistent_sqlite_cache_skips_reembedding(tmp_path: Path) -> None:
 def test_hybrid_without_embedder_raises_config_error() -> None:
     cfg = _sample_config_dict(mode="hybrid")
     cfg["embedder"]["provider"] = "none"
-    with IntentRouter.from_dict(cfg) as router:
-        with pytest.raises(ConfigError):
-            router.warm()
+    with IntentRouter.from_dict(cfg) as router, pytest.raises(ConfigError):
+        router.warm()
 
 
 def test_callable_registration_and_framework_tool_filtering() -> None:

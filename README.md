@@ -16,6 +16,16 @@ Configuration-driven hybrid SQLite RAG intent router for AI agent tool selection
   - Pure lexical mode (`mode: lexical`): Works out of the box with zero embedding models.
 - **Framework-Agnostic Integration**: Bind Python callables with `@router.tool` or filter existing OpenAI, Anthropic, MCP, or PydanticAI tool lists via `router.filter_tools(...)` / `router.select_schemas(...)`.
 
+## Minimum Hardware Requirements
+
+`intent-router-py` is designed to run on modest CPU-only hardware with no GPU required:
+
+| Mode / Extra | CPU | RAM | Disk | Notes |
+|---|---|---|---|---|
+| **Core (`mode: lexical`) or Hosted HTTP (`[http]`)** | 1 vCPU (no GPU) | ~64 MB | < 20 MB | Requires Python 3.11+ with SQLite FTS5 enabled (included in standard Python builds). |
+| **Local CPU ONNX (`[onnx]` with `multilingual-e5-small` q8)** | 1 vCPU (`x86_64` / `arm64`, no GPU) | ~512 MB | ~200 MB | Single-threaded by default (`embedder.threads: 1`); ~135 MB for pinned ONNX + tokenizer files plus the SQLite index. |
+| **Local Ollama (`[http]` with local Ollama)** | 1–2 vCPU (no GPU) | ~1 GB+ | ~300 MB+ | Depends on the Ollama embedding model (e.g., `nomic-embed-text`). |
+
 ## Installation
 
 ```bash

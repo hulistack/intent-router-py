@@ -58,10 +58,10 @@ def create_embedder(config: EmbedderConfig) -> Embedder | None:
 
 
 __all__ = [
-    "CallableEmbedder",
     "EMBEDDING_REVISION",
-    "Embedder",
     "MULTILINGUAL_E5_SMALL_ARTIFACTS",
+    "CallableEmbedder",
+    "Embedder",
     "ModelArtifact",
     "OllamaEmbedder",
     "OnnxE5Embedder",

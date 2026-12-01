@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from time import perf_counter
 from types import TracebackType
-from typing import Any, TypeVar, overload
+from typing import Any, Self, TypeVar, overload
 
 from .adapters import extract_tool_name
 from .config import RetrievalMode, RouterConfig, load_config, load_config_dict
@@ -384,10 +384,19 @@ class IntentRouter:
     def tool(self, target: str | Callable[..., Any] | None = None) -> Any:
         """Decorator binding a function to a configured tool id (or its ``__name__``)."""
         if callable(target):
-            return self.register_tool(target.__name__, target)
+            tool_name = getattr(target, "__name__", "")
+            if not isinstance(tool_name, str) or not tool_name:
+                raise ConfigError("Callable decorated with @router.tool must have a __name__.")
+            return self.register_tool(tool_name, target)
 
         def decorator(func: F) -> F:
-            resolved_id = target if isinstance(target, str) else func.__name__
+            if isinstance(target, str):
+                resolved_id = target
+            else:
+                func_name = getattr(func, "__name__", "")
+                if not isinstance(func_name, str) or not func_name:
+                    raise ConfigError("Callable decorated with @router.tool must have a __name__.")
+                resolved_id = func_name
             return self.register_tool(resolved_id, func)
 
         return decorator
@@ -467,7 +476,7 @@ class IntentRouter:
         if self._owns_embedder and self._embedder is not None:
             self._embedder.close()
 
-    def __enter__(self) -> IntentRouter:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(
@@ -478,7 +487,7 @@ class IntentRouter:
     ) -> None:
         self.close()
 
-    async def __aenter__(self) -> IntentRouter:
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(

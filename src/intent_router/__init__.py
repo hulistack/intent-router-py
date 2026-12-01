@@ -44,17 +44,17 @@ from .vectors import cosine_similarity, pack_vector, unit_vector, unpack_vector
 __version__ = "0.1.0"
 
 __all__ = [
+    "EMBEDDING_REVISION",
+    "MULTILINGUAL_E5_SMALL_ARTIFACTS",
     "ArtifactError",
     "CallableEmbedder",
     "ConfigError",
-    "EMBEDDING_REVISION",
     "Embedder",
     "EmbedderConfig",
     "EmbedderError",
     "IndexedAnchor",
     "IntentRouter",
     "IntentRouterError",
-    "MULTILINGUAL_E5_SMALL_ARTIFACTS",
     "MatchedAnchor",
     "ModelArtifact",
     "OllamaEmbedder",

@@ -61,7 +61,7 @@ class CallableEmbedder:
         raw_vectors = self._fn(list(texts))
         if self._normalize:
             return [list(unit_vector(vec, self._dimension)) for vec in raw_vectors]
-        return [list(float(x) for x in vec) for vec in raw_vectors]
+        return [[float(x) for x in vec] for vec in raw_vectors]
 
     def close(self) -> None:
         return None
