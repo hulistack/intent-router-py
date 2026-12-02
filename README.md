@@ -152,4 +152,8 @@ python -m build
 twine check dist/*
 ```
 
-Tagging a release (`git tag v0.1.0 && git push --tags`) triggers `.github/workflows/publish.yml` via PyPI Trusted Publishing.
+Pushing [Conventional Commits](https://www.conventionalcommits.org/) to `main` automatically runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml) using `python-semantic-release`:
+
+- **Version calculation**: Determines the next semantic version from commits since the last tag (`fix:` / `perf:` -> patch, `feat:` -> minor, `BREAKING CHANGE:` / `!:` -> minor while on `0.x.y`, or major once `1.0.0+` / `major_on_zero = true`).
+- **Release & PyPI publish**: Bumps `pyproject.toml` and `src/intent_router/__init__.py`, updates `CHANGELOG.md`, commits and tags `vX.Y.Z`, creates a GitHub Release, and publishes to PyPI via Trusted Publishing.
+- **Manual tags**: Pushing a `v*` tag manually (e.g., `git tag v0.1.0 && git push --tags`) still triggers verification and PyPI publishing.

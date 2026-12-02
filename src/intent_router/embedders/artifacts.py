@@ -123,9 +123,13 @@ def provision_models(
         url = f"https://huggingface.co/{artifact.repo}/resolve/{artifact.revision}/{artifact.file}"
 
         try:
+            from .. import __version__
+
             digest = hashlib.sha256()
             total_bytes = 0
-            request = urllib.request.Request(url, headers={"User-Agent": "intent-router-py/0.1.0"})
+            request = urllib.request.Request(
+                url, headers={"User-Agent": f"intent-router-py/{__version__}"}
+            )
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 status = getattr(response, "status", 200)
                 if status != 200:
