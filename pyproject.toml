@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "intent-router-py"
+name = "intent-router"
 version = "0.1.0"
 description = "Configuration-driven hybrid SQLite RAG intent router for AI agent tool selection."
 readme = "README.md"
