@@ -41,7 +41,7 @@ from .router import IntentRouter
 from .storage import IndexedAnchor, SQLiteToolStore, StoredTool
 from .vectors import cosine_similarity, pack_vector, unit_vector, unpack_vector
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "EMBEDDING_REVISION",
